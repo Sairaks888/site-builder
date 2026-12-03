@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <title>Site Builder</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="toolbar">
+    <h1>🎨 Site Builder</h1>
+    <div style="display: flex; align-items: center; gap: 15px;">
+      <select id="siteTypeSelect" style="padding: 8px 12px; border-radius: 8px; border: none; font-weight: bold; cursor: pointer; font-size: 14px; background: #334155; color: white;">
+        <option value="multi">Многостраничный</option>
+        <option value="spa">Одностраничный (SPA)</option>
+      </select>
+      <button id="exportBtn">📦 Экспорт сайта</button>
+  </header>
+
+  <div class="workspace">
+    <aside class="palette">
+      <div class="pages-panel">
+        <h3>Страницы</h3>
+        <ul id="pagesList"></ul>
+        <button id="addPageBtn" class="add-page-btn">+ Новая страница</button>
+      </div>
+      <hr style="margin: 15px 0; border: 0; border-top: 1px solid #e2e8f0;">
+      <h3>Блоки</h3>
+      <div class="block-item" draggable="true" data-type="header">🔝 Header</div>
+      <div class="block-item" draggable="true" data-type="hero">🌟 Hero</div>
+      <div class="block-item" draggable="true" data-type="text">📝 Текст</div>
+      <div class="block-item" draggable="true" data-type="card">🗂 Карточка</div>
+      <div class="block-item" draggable="true" data-type="button">🔘 Кнопка</div>
+      <div class="block-item" draggable="true" data-type="image">🖼 Фото</div> <!-- НОВЫЙ БЛОК -->
+      <div class="block-item" draggable="true" data-type="auth">🔐 Форма регистрации</div>
+      <div class="block-item" draggable="true" data-type="login">🔑 Форма входа</div>
+      <div class="block-item" draggable="true" data-type="footer">⬇️ Footer</div>
+    </aside>
+
+    <main class="canvas" id="canvas">
+      <p class="hint">Перетащи блоки сюда 👈</p>
+    </main>
+
+    <aside class="props" id="props">
+      <h3>Свойства</h3>
+      <p class="no-select">Выбери блок</p>
+    </aside>
+  </div>
+
+  <!-- Модалка кнопки -->
+  <div id="buttonModal" class="modal" style="display:none;">
+    <div class="modal-content">
+      <h3>Настройка кнопки</h3>
+      <label>Текст на кнопке:</label>
+      <input type="text" id="btnTextInput" value="Нажми меня">
+      <label>Действие кнопки:</label>
+      <select id="btnActionInput">
+        <option value="alert">Показать сообщение (Alert)</option>
+        <option value="link">Перейти по ссылке (URL)</option>
+        <option value="page">Перейти на страницу сайта</option>
+        <option value="auth">Открыть окно авторизации</option>
+      </select>
+      <div id="linkUrlGroup" style="display:none;">
+        <label>Ссылка (URL):</label>
+        <input type="text" id="btnUrlInput" placeholder="https://example.com">
+      </div>
+      <div id="pageTargetGroup" style="display:none;">
+        <label>Выберите страницу:</label>
+        <select id="btnPageInput"></select>
+      </div>
+      <div class="modal-actions">
+        <button id="cancelBtnConfig">Отмена</button>
+        <button id="saveBtnConfig" class="primary">Сохранить</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="renderer.js"></script>
+</body>
+</html>

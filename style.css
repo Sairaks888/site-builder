@@ -1,0 +1,414 @@
+/* =========================================
+   БАЗОВЫЕ СТИЛИ И ИНТЕРФЕЙС КОНСТРУКТОРА
+   ========================================= */
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: system-ui, -apple-system, sans-serif;
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+  background: #f0f2f5;
+  overflow: hidden; /* Чтобы не было лишних скроллов на самой странице */
+}
+
+/* Шапка (Toolbar) */
+.toolbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 12px 24px;
+  background: #1e293b;
+  color: white;
+  height: 60px;
+  flex-shrink: 0;
+}
+.toolbar h1 { font-size: 20px; font-family: Georgia, serif; }
+#exportBtn {
+  background: #22c55e;
+  color: white;
+  border: none;
+  padding: 10px 20px;
+  border-radius: 8px;
+  font-weight: bold;
+  cursor: pointer;
+  font-size: 14px;
+  transition: 0.2s;
+}
+#exportBtn:hover { background: #16a34a; }
+
+/* Рабочая область */
+.workspace {
+  flex: 1;
+  display: flex;
+  overflow: hidden;
+}
+
+/* Левая панель (Палитра) */
+.palette {
+  width: 220px;
+  background: white;
+  padding: 16px;
+  overflow-y: auto;
+  border-right: 1px solid #e2e8f0;
+  flex-shrink: 0;
+}
+
+/* Правая панель (Свойства) */
+.props {
+  width: 220px;
+  background: white;
+  padding: 16px;
+  overflow-y: auto;
+  border-left: 1px solid #e2e8f0;
+  flex-shrink: 0;
+}
+
+.palette h3, .props h3 {
+  font-size: 14px;
+  margin-bottom: 12px;
+  color: #64748b;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.block-item {
+  padding: 12px;
+  margin-bottom: 8px;
+  background: #f1f5f9;
+  border-radius: 8px;
+  cursor: grab;
+  user-select: none;
+  transition: 0.2s;
+  font-size: 14px;
+  border: 1px solid transparent;
+}
+.block-item:hover { background: #e2e8f0; border-color: #cbd5e1; transform: translateX(3px); }
+
+/* Холст (Canvas) */
+.canvas {
+  flex: 1;
+  background: #e2e8f0; /* Серый фон вокруг листа */
+  padding: 20px;
+  overflow-y: auto;
+  position: relative;
+  display: flex;
+}
+.canvas::after {
+  content: '';
+  display: block;
+  width: 100%;
+  height: 100%;
+  min-height: 800px; /* Чтобы лист был длинным */
+  background: white;
+  border-radius: 8px;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+  position: absolute;
+  top: 20px; left: 20px;
+  right: 20px; bottom: 20px;
+  z-index: 0;
+  pointer-events: none;
+}
+.canvas > * { z-index: 1; } /* Блоки поверх белого листа */
+.canvas.drag-over::after { outline: 2px dashed #22c55e; background: #f0fdf4; }
+.hint { color: #94a3b8; text-align: center; margin: 100px auto; font-size: 18px; position: relative; z-index: 2; pointer-events: none; }
+
+/* =========================================
+   СТИЛИ ДЛЯ БЛОКОВ НА ХОЛСТЕ
+   ========================================= */
+.canvas .block {
+  position: absolute;
+  width: 300px;
+  min-height: 80px;
+  border: 2px dashed transparent;
+  border-radius: 8px;
+  cursor: move;
+  transition: border-color 0.2s, box-shadow 0.2s;
+  background: white;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+.canvas .block:hover { border-color: #cbd5e1; }
+.canvas .block.selected { border-color: #3b82f6; box-shadow: 0 4px 12px rgba(59, 130, 246, 0.15); z-index: 5; }
+
+/* Внутренний контейнер */
+.block-content {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100%;
+  position: relative;
+}
+
+/* Общие стили для внутренних div'ов */
+.block-content > div {
+  width: 100%;
+  height: 100%;
+  padding: 15px;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+}
+
+/* Специфичные стили блоков */
+.block-header { background: #1e293b; color: white; text-align: center; justify-content: center; }
+.block-hero { background: linear-gradient(135deg,#667eea,#764ba2); color: white; text-align: center; justify-content: center; }
+.block-hero h2 { font-size: 28px; margin-bottom: 10px; }
+.block-text { font-size: 16px; line-height: 1.6; }
+.block-card { background: #f8fafc; border: 1px solid #e2e8f0; }
+.block-card h3 { margin-bottom: 8px; }
+.block-button { justify-content: center; align-items: center; background: #f8fafc; }
+.block-footer { background: #1e293b; color: #cbd5e1; text-align: center; justify-content: center; }
+.block-auth { background: #f1f5f9; justify-content: center; }
+
+/* Кнопки внутри блоков */
+.block-button button {
+  background: #3b82f6;
+  color: white;
+  border: none;
+  padding: 12px 28px;
+  border-radius: 8px;
+  cursor: pointer;
+  font-size: 16px;
+  max-width: 100%;
+  max-height: 100%;
+}
+.block-auth input, .block-auth button {
+  width: 100%;
+  box-sizing: border-box;
+  margin-bottom: 8px;
+  padding: 8px;
+  border-radius: 4px;
+  border: 1px solid #ccc;
+}
+.block-auth button { background: #22c55e; color: white; border: none; cursor: pointer; }
+
+/* Ручка изменения размера */
+.resize-handle {
+  position: absolute;
+  right: 0; bottom: 0;
+  width: 16px; height: 16px;
+  background: #3b82f6;
+  cursor: se-resize;
+  border-radius: 8px 0 8px 0;
+  opacity: 0.5;
+  z-index: 10;
+}
+.canvas .block:hover .resize-handle, .canvas .block.selected .resize-handle { opacity: 1; }
+
+/* Кнопка удаления */
+.canvas .block .remove {
+  position: absolute;
+  top: 5px; right: 5px;
+  color: #ef4444;
+  cursor: pointer;
+  font-weight: bold;
+  background: white;
+  border-radius: 50%;
+  width: 20px; height: 20px;
+  display: flex; align-items: center; justify-content: center;
+  box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+  z-index: 10;
+  font-size: 12px;
+}
+
+/* =========================================
+   МОДАЛЬНОЕ ОКНО И ПАНЕЛЬ СВОЙСТВ
+   ========================================= */
+.props label { display: block; font-size: 13px; margin: 12px 0 4px; color: #475569; }
+.props input, .props select {
+  width: 100%; padding: 8px; border: 1px solid #cbd5e1;
+  border-radius: 6px; font-family: inherit; font-size: 14px;
+}
+
+.modal {
+  position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+  background: rgba(0,0,0,0.5); display: flex; align-items: center; justify-content: center; z-index: 1000;
+}
+.modal-content {
+  background: white; padding: 24px; border-radius: 12px; width: 400px;
+  box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+}
+.modal-content h3 { margin-bottom: 16px; color: #1e293b; }
+.modal-content label { display: block; margin: 12px 0 4px; font-size: 14px; color: #475569; }
+.modal-content input, .modal-content select {
+  width: 100%; padding: 10px; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 14px;
+}
+.modal-actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 20px; }
+.modal-actions button { padding: 10px 16px; border-radius: 6px; cursor: pointer; border: none; font-weight: 500; }
+.modal-actions button.primary { background: #3b82f6; color: white; }
+.modal-actions button.primary:hover { background: #2563eb; }
+
+/* В самом низу файла, после остальных стилей */
+.block-auth, .block-login { 
+  background: #ffffff; 
+  justify-content: center; 
+  padding: 20px; 
+}
+.block-auth h3, .block-login h3 { 
+  text-align: center; 
+  margin-bottom: 15px; 
+  color: #1e293b; 
+}
+.block-auth input, .block-login input { 
+  width: 100%; 
+  margin-bottom: 10px; 
+  padding: 10px; 
+  border: 1px solid #cbd5e1; 
+  border-radius: 6px; 
+  font-family: inherit;
+}
+.block-auth button, .block-login button { 
+  width: 100%; 
+  padding: 10px; 
+  border: none; 
+  border-radius: 6px; 
+  font-weight: bold; 
+  cursor: pointer; 
+  font-family: inherit;
+  transition: 0.2s;
+}
+.block-auth button { background: #22c55e; color: white; }
+.block-auth button:hover { background: #16a34a; }
+.block-login button { background: #3b82f6; color: white; }
+.block-login button:hover { background: #2563eb; }
+
+/* Ссылка для переключения между формами */
+.form-toggle { 
+  text-align: center; 
+  font-size: 13px; 
+  color: #64748b; 
+  margin-top: 10px; 
+  cursor: pointer; 
+  text-decoration: underline;
+}
+.form-toggle:hover { color: #3b82f6; }
+
+/* Добавь в самый конец файла */
+.pages-panel ul {
+  list-style: none;
+  margin-bottom: 10px;
+}
+.pages-panel li {
+  padding: 8px 12px;
+  background: #f1f5f9;
+  border-radius: 6px;
+  margin-bottom: 5px;
+  cursor: pointer;
+  font-size: 14px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  transition: 0.2s;
+}
+.pages-panel li:hover { background: #e2e8f0; }
+.pages-panel li.active { background: #3b82f6; color: white; font-weight: bold; }
+.pages-panel li .delete-page {
+  color: #ef4444;
+  font-weight: bold;
+  cursor: pointer;
+  background: white;
+  border-radius: 50%;
+  width: 18px;
+  height: 18px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 12px;
+}
+.pages-panel li.active .delete-page { color: #ef4444; background: transparent; }
+.add-page-btn {
+  width: 100%;
+  padding: 8px;
+  background: #10b981;
+  color: white;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+  font-weight: bold;
+  font-size: 14px;
+}
+.add-page-btn:hover { background: #059669; }
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: system-ui, sans-serif; height: 100vh; display: flex; flex-direction: column; background: #f0f2f5; overflow: hidden; }
+
+.toolbar { display: flex; justify-content: space-between; align-items: center; padding: 12px 24px; background: #1e293b; color: white; height: 60px; flex-shrink: 0; }
+.toolbar h1 { font-size: 20px; font-family: Georgia, serif; }
+#exportBtn { background: #22c55e; color: white; border: none; padding: 10px 20px; border-radius: 8px; font-weight: bold; cursor: pointer; font-size: 14px; transition: 0.2s; }
+#exportBtn:hover { background: #16a34a; }
+
+.workspace { flex: 1; display: flex; overflow: hidden; }
+.palette { width: 240px; background: white; padding: 16px; overflow-y: auto; border-right: 1px solid #e2e8f0; flex-shrink: 0; }
+.props { width: 260px; background: white; padding: 16px; overflow-y: auto; border-left: 1px solid #e2e8f0; flex-shrink: 0; }
+
+.palette h3, .props h3 { font-size: 14px; margin-bottom: 12px; color: #64748b; text-transform: uppercase; letter-spacing: 0.5px; }
+.block-item { padding: 12px; margin-bottom: 8px; background: #f1f5f9; border-radius: 8px; cursor: grab; user-select: none; transition: 0.2s; font-size: 14px; border: 1px solid transparent; }
+.block-item:hover { background: #e2e8f0; border-color: #cbd5e1; transform: translateX(3px); }
+
+.canvas { flex: 1; background: #e2e8f0; padding: 20px; overflow-y: auto; position: relative; display: flex; }
+.canvas::after { content: ''; display: block; width: 100%; height: 100%; min-height: 800px; background: white; border-radius: 8px; box-shadow: 0 4px 12px rgba(0,0,0,0.05); position: absolute; top: 20px; left: 20px; right: 20px; bottom: 20px; z-index: 0; pointer-events: none; }
+.canvas > * { z-index: 1; }
+.canvas.drag-over::after { outline: 2px dashed #22c55e; background: #f0fdf4; }
+.hint { color: #94a3b8; text-align: center; margin: 100px auto; font-size: 18px; position: relative; z-index: 2; pointer-events: none; }
+
+.canvas .block { position: absolute; width: 300px; min-height: 80px; border: 2px dashed transparent; border-radius: 8px; cursor: move; transition: border-color 0.2s, box-shadow 0.2s; background: white; display: flex; flex-direction: column; overflow: hidden; }
+.canvas .block:hover { border-color: #cbd5e1; }
+.canvas .block.selected { border-color: #3b82f6; box-shadow: 0 4px 12px rgba(59, 130, 246, 0.15); z-index: 5; }
+.block-content { flex: 1; display: flex; flex-direction: column; width: 100%; height: 100%; position: relative; }
+.block-content > div { width: 100%; height: 100%; padding: 15px; box-sizing: border-box; display: flex; flex-direction: column; }
+
+/* Стили блоков на холсте */
+.block-header { background: #1e293b; color: white; text-align: center; justify-content: center; }
+.block-hero { background: linear-gradient(135deg,#667eea,#764ba2); color: white; text-align: center; justify-content: center; }
+.block-hero h2 { font-size: 28px; margin-bottom: 10px; }
+.block-text { font-size: 16px; line-height: 1.6; }
+.block-card { background: #f8fafc; border: 1px solid #e2e8f0; }
+.block-card h3 { margin-bottom: 8px; }
+.block-button { justify-content: center; align-items: center; background: #f8fafc; }
+.block-footer { background: #1e293b; color: #cbd5e1; text-align: center; justify-content: center; }
+.block-auth, .block-login { background: #f1f5f9; justify-content: center; }
+.block-image { justify-content: center; align-items: center; background: #f8fafc; }
+
+.block-image img { max-width: 100%; max-height: 100%; object-fit: cover; display: block; }
+.block-image .img-placeholder { width: 100%; height: 100px; background: #e2e8f0; display: flex; align-items: center; justify-content: center; color: #94a3b8; border: 2px dashed #cbd5e1; border-radius: 6px; }
+
+.block-button button { background: #3b82f6; color: white; border: none; padding: 12px 28px; border-radius: 8px; cursor: pointer; font-size: 16px; max-width: 100%; max-height: 100%; }
+.block-auth input, .block-login input, .block-auth button, .block-login button { width: 100%; box-sizing: border-box; margin-bottom: 8px; padding: 8px; border-radius: 4px; border: 1px solid #ccc; font-family: inherit; }
+.block-auth button { background: #22c55e; color: white; border: none; cursor: pointer; }
+.block-login button { background: #3b82f6; color: white; border: none; cursor: pointer; }
+
+/* Ручки и удаление */
+.resize-handle { position: absolute; right: 0; bottom: 0; width: 16px; height: 16px; background: #3b82f6; cursor: se-resize; border-radius: 8px 0 8px 0; opacity: 0.5; z-index: 10; }
+.canvas .block:hover .resize-handle, .canvas .block.selected .resize-handle { opacity: 1; }
+.canvas .block .remove { position: absolute; top: 5px; right: 5px; color: #ef4444; cursor: pointer; font-weight: bold; background: white; border-radius: 50%; width: 20px; height: 20px; display: flex; align-items: center; justify-content: center; box-shadow: 0 2px 4px rgba(0,0,0,0.1); z-index: 10; font-size: 12px; }
+
+/* Панель свойств */
+.props label { display: block; font-size: 13px; margin: 12px 0 4px; color: #475569; font-weight: 500; }
+.props input, .props select, .props textarea { width: 100%; padding: 8px; border: 1px solid #cbd5e1; border-radius: 6px; font-family: inherit; font-size: 14px; }
+.props input[type="color"] { padding: 2px; height: 38px; cursor: pointer; }
+.props input[type="range"] { padding: 0; }
+
+.form-field-row { display: flex; gap: 5px; margin-bottom: 5px; align-items: center; }
+.form-field-row input { flex: 1; }
+.form-field-row button { background: #ef4444; color: white; border: none; border-radius: 4px; width: 30px; height: 30px; cursor: pointer; font-weight: bold; }
+
+/* Модалка */
+.modal { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); display: flex; align-items: center; justify-content: center; z-index: 1000; }
+.modal-content { background: white; padding: 24px; border-radius: 12px; width: 400px; box-shadow: 0 10px 25px rgba(0,0,0,0.2); }
+.modal-content h3 { margin-bottom: 16px; color: #1e293b; }
+.modal-content label { display: block; margin: 12px 0 4px; font-size: 14px; color: #475569; }
+.modal-content input, .modal-content select { width: 100%; padding: 10px; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 14px; }
+.modal-actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 20px; }
+.modal-actions button { padding: 10px 16px; border-radius: 6px; cursor: pointer; border: none; font-weight: 500; }
+.modal-actions button.primary { background: #3b82f6; color: white; }
+
+/* Панель страниц */
+.pages-panel ul { list-style: none; margin-bottom: 10px; }
+.pages-panel li { padding: 8px 12px; background: #f1f5f9; border-radius: 6px; margin-bottom: 5px; cursor: pointer; font-size: 14px; display: flex; justify-content: space-between; align-items: center; transition: 0.2s; }
+.pages-panel li:hover { background: #e2e8f0; }
+.pages-panel li.active { background: #3b82f6; color: white; font-weight: bold; }
+.pages-panel li .delete-page { color: #ef4444; font-weight: bold; cursor: pointer; background: white; border-radius: 50%; width: 18px; height: 18px; display: flex; align-items: center; justify-content: center; font-size: 12px; }
+.pages-panel li.active .delete-page { color: #ef4444; background: transparent; }
+.add-page-btn { width: 100%; padding: 8px; background: #10b981; color: white; border: none; border-radius: 6px; cursor: pointer; font-weight: bold; font-size: 14px; }
+.add-page-btn:hover { background: #059669; }
